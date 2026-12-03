@@ -50,7 +50,13 @@ class _OpsDetailLaporanScreenState extends State<OpsDetailLaporanScreen> {
 
     if (laporan == null) {
       return Scaffold(
-        appBar: AppBar(title: Text('Detail Laporan')),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () => context.go('/ops/laporan'),
+          ),
+          title: Text('Detail Laporan'),
+        ),
         body: const Center(child: Text('Laporan tidak ditemukan')),
       );
     }

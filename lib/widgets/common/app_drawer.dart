@@ -278,3 +278,40 @@ class AppDrawer extends StatelessWidget {
     );
   }
 }
+
+/// Leading AppBar dengan tombol Back (kembali ke halaman sebelumnya / fallbackRoute)
+/// sekaligus tombol Menu untuk membuka AppDrawer.
+class AppBarBackAndMenu extends StatelessWidget {
+  final String fallbackRoute;
+
+  const AppBarBackAndMenu({super.key, required this.fallbackRoute});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Kembali',
+          visualDensity: VisualDensity.compact,
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(fallbackRoute);
+            }
+          },
+        ),
+        Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: 'Menu',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          ),
+        ),
+      ],
+    );
+  }
+}

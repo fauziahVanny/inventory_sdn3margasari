@@ -145,8 +145,10 @@ class LaporanModel {
       namaPengaju: json['nama_pengaju'],
       namaPenyetuju: json['nama_penyetuju'],
       namaKelas: json['nama_kelas'],
-      isHidden: json['is_hidden'] ?? false,
-      statusData: json['status_data'] ?? 'seen',
+      isHidden: json['is_hidden'] == true ||
+          json['is_hidden'] == 1 ||
+          json['is_hidden'] == 'true',
+      statusData: (json['status_data'] ?? json['status'] ?? 'seen').toString(),
     );
   }
 

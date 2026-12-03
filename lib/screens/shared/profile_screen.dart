@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/app_drawer.dart';
 
@@ -14,9 +15,16 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final user = auth.currentUser!;
     final namaKelas = user.namaKelas;
+    final homeRoute = user.role == UserRole.ops
+        ? '/ops/dashboard'
+        : (user.role == UserRole.kepalaSekolah ? '/ks/dashboard' : '/wk/dashboard');
 
     return Scaffold(
-      appBar: AppBar(title: Text('Profil')),
+      appBar: AppBar(
+        leadingWidth: 88,
+        leading: AppBarBackAndMenu(fallbackRoute: homeRoute),
+        title: Text('Profil'),
+      ),
       drawer: const AppDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

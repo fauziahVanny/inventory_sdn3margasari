@@ -135,7 +135,7 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
@@ -294,7 +294,7 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
@@ -474,7 +474,7 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
@@ -681,7 +681,7 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],

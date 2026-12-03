@@ -59,12 +59,14 @@ class _OpsLaporanScreenState extends State<OpsLaporanScreen> with SingleTickerPr
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 88,
+        leading: const AppBarBackAndMenu(fallbackRoute: '/ops/dashboard'),
         title: Text('Laporan'),
         actions: [
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
         ],
         bottom: TabBar(

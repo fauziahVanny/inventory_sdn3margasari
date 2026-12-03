@@ -18,7 +18,13 @@ class WkDetailBarangScreen extends StatelessWidget {
 
     if (barang == null) {
       return Scaffold(
-        appBar: AppBar(title: Text('Detail Barang')),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () => context.go('/wk/barang'),
+          ),
+          title: Text('Detail Barang'),
+        ),
         body: const Center(child: Text('Barang tidak ditemukan')),
       );
     }

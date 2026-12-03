@@ -45,7 +45,20 @@ class _KsDetailLaporanScreenState extends State<KsDetailLaporanScreen> {
 
     if (laporan == null) {
       return Scaffold(
-        appBar: AppBar(title: Text('Detail Laporan')),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () {
+              final currentPath = GoRouterState.of(context).uri.path;
+              if (currentPath.contains('/history')) {
+                context.go('/ks/history');
+              } else {
+                context.go('/ks/approval');
+              }
+            },
+          ),
+          title: Text('Detail Laporan'),
+        ),
         body: const Center(child: Text('Laporan tidak ditemukan')),
       );
     }

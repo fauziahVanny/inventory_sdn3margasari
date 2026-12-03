@@ -36,6 +36,8 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 88,
+        leading: const AppBarBackAndMenu(fallbackRoute: '/ks/dashboard'),
         title: Text('History Laporan'),
         centerTitle: false,
         actions: [

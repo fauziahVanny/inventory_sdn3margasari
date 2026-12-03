@@ -20,13 +20,14 @@ class LaporanProvider extends ChangeNotifier {
   String? get historyError => _historyError;
 
   /// Fetch semua laporan
-  Future<void> fetchLaporan() async {
+  Future<void> fetchLaporan({bool includeArchived = false}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final response = await ApiService.get('/laporan');
+      final query = includeArchived ? '?include_hidden=true' : '';
+      final response = await ApiService.get('/laporan$query');
       if (response['success'] == true) {
         final List data = response['data'];
         _laporanList = data.map((json) => LaporanModel.fromJson(json)).toList();

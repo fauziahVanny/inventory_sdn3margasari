@@ -17,6 +17,8 @@ class KsApprovalScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 88,
+        leading: const AppBarBackAndMenu(fallbackRoute: '/ks/dashboard'),
         title: Text('Persetujuan Laporan'),
       ),
       drawer: const AppDrawer(),

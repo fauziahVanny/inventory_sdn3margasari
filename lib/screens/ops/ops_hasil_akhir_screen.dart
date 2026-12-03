@@ -53,6 +53,8 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 88,
+        leading: const AppBarBackAndMenu(fallbackRoute: '/ops/dashboard'),
         title: Text('Laporan Hasil Akhir'),
         centerTitle: false,
         actions: [

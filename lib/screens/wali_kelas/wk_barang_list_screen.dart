@@ -87,12 +87,14 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 88,
+        leading: const AppBarBackAndMenu(fallbackRoute: '/wk/dashboard'),
         title: Text('Daftar Barang'),
         actions: [
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
           IconButton(
             icon: Icon(Icons.print, color: AppColors.primary),

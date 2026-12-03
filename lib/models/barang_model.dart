@@ -215,8 +215,10 @@ class BarangModel {
       ilustrasi: json['ilustrasi'] is bool ? json['ilustrasi'] : (json['ilustrasi'] == 'Ya' ? true : (json['ilustrasi'] == 'Tidak' ? false : null)),
       ukuranBuku: json['ukuran_buku'],
       isbn: json['isbn'],
-      isHidden: json['is_hidden'] ?? false,
-      status: json['status'] ?? 'seen',
+      isHidden: json['is_hidden'] == true ||
+          json['is_hidden'] == 1 ||
+          json['is_hidden'] == 'true',
+      status: (json['status'] ?? 'seen').toString(),
       tanggalPerolehan: json['tanggal_perolehan'] != null
           ? DateTime.parse(json['tanggal_perolehan'])
           : DateTime.now(),

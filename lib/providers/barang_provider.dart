@@ -22,13 +22,14 @@ class BarangProvider extends ChangeNotifier {
   String? get filterKategoriId => _filterKategoriId;
 
   /// Fetch semua barang (untuk OPS & Kepsek)
-  Future<void> fetchBarang() async {
+  Future<void> fetchBarang({bool includeArchived = false}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final response = await ApiService.get('/barang');
+      final query = includeArchived ? '?include_hidden=true' : '';
+      final response = await ApiService.get('/barang$query');
       if (response['success'] == true) {
         final List data = response['data'];
         _barangList = data.map((json) => BarangModel.fromJson(json)).toList();
@@ -42,13 +43,14 @@ class BarangProvider extends ChangeNotifier {
   }
 
   /// Fetch barang berdasarkan kelas (untuk Wali Kelas)
-  Future<void> fetchBarangByKelas(String kelasId) async {
+  Future<void> fetchBarangByKelas(String kelasId, {bool includeArchived = false}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final response = await ApiService.get('/barang/kelas/$kelasId');
+      final query = includeArchived ? '?include_hidden=true' : '';
+      final response = await ApiService.get('/barang/kelas/$kelasId$query');
       if (response['success'] == true) {
         final List data = response['data'];
         _barangList = data.map((json) => BarangModel.fromJson(json)).toList();

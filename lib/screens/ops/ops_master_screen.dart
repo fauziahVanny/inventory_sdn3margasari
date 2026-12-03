@@ -65,12 +65,14 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        leadingWidth: 88,
+        leading: const AppBarBackAndMenu(fallbackRoute: '/ops/dashboard'),
         title: Text('Data Master'),
         actions: [
           IconButton(
             icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
             tooltip: 'Pengarsipan',
-            onPressed: () => context.go('/archive'),
+            onPressed: () => context.push('/archive'),
           ),
           IconButton(
             icon: Icon(Icons.refresh),
