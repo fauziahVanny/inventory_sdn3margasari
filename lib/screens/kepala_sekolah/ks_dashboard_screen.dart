@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/barang_provider.dart';
 import '../../providers/laporan_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/theme_provider.dart';
@@ -33,20 +34,37 @@ class _KsDashboardScreenState extends State<KsDashboardScreen> {
     dashProv.fetchLaporanStatistik();
     
     context.read<LaporanProvider>().fetchLaporan();
+    context.read<BarangProvider>().fetchBarang();
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final barangProv = context.watch<BarangProvider>();
     final laporanProv = context.watch<LaporanProvider>();
     final dashboardProv = context.watch<DashboardProvider>();
     final user = auth.currentUser;
 
     if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
-    final stats = dashboardProv.statistikGlobal?['ringkasan'] ?? {
-      'total_item': 0, 'total_layak': 0, 'total_rusak_sedang': 0, 'total_rusak_berat': 0, 'total_hilang': 0
-    };
+    final activeBarang = barangProv.activeBarang;
+    final useActiveStats = barangProv.errorMessage == null && !barangProv.isLoading;
+    final stats = useActiveStats || barangProv.allBarang.isNotEmpty
+        ? {
+            'total_item': activeBarang.length,
+            'total_layak': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahLayak),
+            'total_rusak_sedang': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahRusakSedang),
+            'total_rusak_berat': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahRusakBerat),
+            'total_hilang': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahHilang),
+          }
+        : (dashboardProv.statistikGlobal?['ringkasan'] ??
+            {
+              'total_item': 0,
+              'total_layak': 0,
+              'total_rusak_sedang': 0,
+              'total_rusak_berat': 0,
+              'total_hilang': 0,
+            });
     final laporanStats = dashboardProv.laporanStatistik?['statistik'] ?? {
       'draft': 0, 'diajukan': 0, 'disetujui': 0, 'revisi': 0
     };

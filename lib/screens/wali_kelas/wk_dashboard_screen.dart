@@ -33,10 +33,10 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
     final user = auth.currentUser;
     if (user != null) {
       if (user.kelasId != null) {
-        context.read<BarangProvider>().fetchBarangByKelas(user.kelasId!);
+        context.read<BarangProvider>().fetchBarangByKelas(user.kelasId!, includeArchived: true);
         context.read<DashboardProvider>().fetchStatistikKelas(user.kelasId!);
       } else {
-        context.read<BarangProvider>().fetchBarang();
+        context.read<BarangProvider>().fetchBarang(includeArchived: true);
         context.read<DashboardProvider>().fetchStatistikGlobal();
       }
     }
@@ -52,25 +52,16 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
     if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
     final allBarangKelas = barangProv.activeBarang;
-    Map<String, dynamic>? rawStats;
-    if (user.kelasId != null) {
-      rawStats = dashboardProv.statistikKelas != null
-          ? dashboardProv.statistikKelas!['ringkasan'] as Map<String, dynamic>?
-          : null;
-    } else {
-      rawStats = dashboardProv.statistikGlobal != null
-          ? dashboardProv.statistikGlobal!['ringkasan'] as Map<String, dynamic>?
-          : null;
-    }
+    final archivedBarangKelas = barangProv.archivedBarang;
 
-    final stats = rawStats ??
-        {
-          'total_item': allBarangKelas.length,
-          'total_layak': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahLayak),
-          'total_rusak_sedang': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahRusakSedang),
-          'total_rusak_berat': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahRusakBerat),
-          'total_hilang': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahHilang),
-        };
+    final stats = {
+      'total_diarsip': archivedBarangKelas.length,
+      'total_item': allBarangKelas.length,
+      'total_layak': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahLayak),
+      'total_rusak_sedang': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahRusakSedang),
+      'total_rusak_berat': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahRusakBerat),
+      'total_hilang': allBarangKelas.fold<int>(0, (acc, b) => acc + b.jumlahHilang),
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -170,7 +161,7 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
                 ),
               ),
               SizedBox(height: 12),
-              if (dashboardProv.isLoading)
+              if (barangProv.isLoading && barangProv.allBarang.isEmpty)
                 const Center(child: CircularProgressIndicator())
               else
                 GridView(
@@ -184,10 +175,18 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
                   ),
                   children: [
                     StatCard(
+                      icon: Icons.archive_outlined,
+                      label: 'Diarsip',
+                      value: '${stats['total_diarsip'] ?? 0}',
+                      color: Colors.amber.shade800,
+                      onTap: () => context.push('/archive'),
+                    ),
+                    StatCard(
                       icon: Icons.inventory_2,
                       label: 'Total',
                       value: '${stats['total_item'] ?? 0}',
                       color: AppColors.primary,
+                      onTap: () => context.go('/wk/barang'),
                     ),
                     StatCard(
                       icon: Icons.check_circle,

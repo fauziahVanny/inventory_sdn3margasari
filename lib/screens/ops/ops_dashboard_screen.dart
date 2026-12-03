@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/services/api_service.dart';
 import '../../models/kelas_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/barang_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/common/app_drawer.dart';
@@ -34,6 +35,7 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
     final dashProv = context.read<DashboardProvider>();
     dashProv.fetchStatistikGlobal();
     dashProv.fetchLaporanStatistik();
+    context.read<BarangProvider>().fetchBarang(includeArchived: true);
     
     // Fetch Kelas
     setState(() => _isLoadingKelas = true);
@@ -54,14 +56,34 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final barangProv = context.watch<BarangProvider>();
     final dashboardProv = context.watch<DashboardProvider>();
     final user = auth.currentUser;
 
     if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
-    final stats = dashboardProv.statistikGlobal?['ringkasan'] ?? {
-      'total_item': 0, 'total_layak': 0, 'total_rusak_sedang': 0, 'total_rusak_berat': 0, 'total_hilang': 0
-    };
+    final activeBarang = barangProv.activeBarang;
+    final archivedBarang = barangProv.archivedBarang;
+    final useActiveBarangStats = barangProv.errorMessage == null && !barangProv.isLoading;
+
+    final stats = useActiveBarangStats || barangProv.allBarang.isNotEmpty
+        ? {
+            'total_diarsip': archivedBarang.length,
+            'total_item': activeBarang.length,
+            'total_layak': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahLayak),
+            'total_rusak_sedang': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahRusakSedang),
+            'total_rusak_berat': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahRusakBerat),
+            'total_hilang': activeBarang.fold<int>(0, (acc, b) => acc + b.jumlahHilang),
+          }
+        : (dashboardProv.statistikGlobal?['ringkasan'] ??
+            {
+              'total_diarsip': 0,
+              'total_item': 0,
+              'total_layak': 0,
+              'total_rusak_sedang': 0,
+              'total_rusak_berat': 0,
+              'total_hilang': 0,
+            });
     final laporanStats = dashboardProv.laporanStatistik?['statistik'] ?? {
       'draft': 0, 'diajukan': 0, 'disetujui': 0, 'revisi': 0
     };
@@ -191,7 +213,7 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 12),
-              if (dashboardProv.isLoading)
+              if (barangProv.isLoading && barangProv.allBarang.isEmpty && dashboardProv.isLoading)
                 const Center(child: CircularProgressIndicator())
               else
                 GridView(
@@ -204,6 +226,13 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                     mainAxisExtent: 120,
                   ),
                   children: [
+                    StatCard(
+                      icon: Icons.archive_outlined,
+                      label: 'Diarsip',
+                      value: '${stats['total_diarsip'] ?? archivedBarang.length}',
+                      color: Colors.amber.shade800,
+                      onTap: () => context.push('/archive'),
+                    ),
                     StatCard(
                       icon: Icons.inventory_2,
                       label: 'Total',

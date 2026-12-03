@@ -36,13 +36,23 @@ class _OpsDetailKelasScreenState extends State<OpsDetailKelasScreen> {
     final barangProv = context.watch<BarangProvider>();
     final dashboardProv = context.watch<DashboardProvider>();
     final barangList = barangProv.activeBarang;
-    final stats = dashboardProv.statistikKelas?['ringkasan'] ?? {
-      'total_item': 0,
-      'total_layak': 0,
-      'total_rusak_sedang': 0,
-      'total_rusak_berat': 0,
-      'total_hilang': 0,
-    };
+    final useActiveStats = barangProv.errorMessage == null && !barangProv.isLoading;
+    final stats = useActiveStats || barangList.isNotEmpty
+        ? {
+            'total_item': barangList.length,
+            'total_layak': barangList.fold<int>(0, (acc, b) => acc + b.jumlahLayak),
+            'total_rusak_sedang': barangList.fold<int>(0, (acc, b) => acc + b.jumlahRusakSedang),
+            'total_rusak_berat': barangList.fold<int>(0, (acc, b) => acc + b.jumlahRusakBerat),
+            'total_hilang': barangList.fold<int>(0, (acc, b) => acc + b.jumlahHilang),
+          }
+        : (dashboardProv.statistikKelas?['ringkasan'] ??
+            {
+              'total_item': 0,
+              'total_layak': 0,
+              'total_rusak_sedang': 0,
+              'total_rusak_berat': 0,
+              'total_hilang': 0,
+            });
     final kelasInfo = dashboardProv.statistikKelas?['kelas'];
     final waliNama = kelasInfo?['wali_kelas_nama'] as String? ?? '-';
     final kelasNama = kelasInfo?['nama_kelas'] as String? ?? 'Detail Kelas';
