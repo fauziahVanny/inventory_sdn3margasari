@@ -90,6 +90,11 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
         title: Text('Daftar Barang'),
         actions: [
           IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
+          IconButton(
             icon: Icon(Icons.print, color: AppColors.primary),
             tooltip: 'Cetak Laporan PDF',
             onPressed: () => PdfHelper.generateAndDownloadWkPdf(context, barangList, auth.currentUser!),

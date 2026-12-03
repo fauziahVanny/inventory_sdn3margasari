@@ -35,7 +35,7 @@ class _OpsDetailKelasScreenState extends State<OpsDetailKelasScreen> {
   Widget build(BuildContext context) {
     final barangProv = context.watch<BarangProvider>();
     final dashboardProv = context.watch<DashboardProvider>();
-    final barangList = barangProv.allBarang;
+    final barangList = barangProv.activeBarang;
     final stats = dashboardProv.statistikKelas?['ringkasan'] ?? {
       'total_item': 0,
       'total_layak': 0,

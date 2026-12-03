@@ -27,7 +27,7 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
     try {
       final res = await ApiService.get('/kategori');
       if (res['success'] == true && mounted) {
-        setState(() => _list = res['data'] as List);
+        setState(() => _list = (res['data'] as List).where(_isActiveMasterItem).toList());
       }
     } catch (_) {}
     if (mounted) setState(() => _isLoading = false);
@@ -103,14 +103,14 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
     if (result == true) _loadData();
   }
 
-  Future<void> _delete(String id, String nama) async {
-    final ok = await _confirmDelete(context, nama);
+  Future<void> _archive(String id, String nama) async {
+    final ok = await _confirmArchive(context, nama);
     if (!ok) return;
     try {
-      await ApiService.delete('/kategori/$id');
+      await ApiService.put('/kategori/$id', {'is_hidden': true, 'status': 'unseen'});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$nama berhasil dihapus'), backgroundColor: AppColors.success),
+          SnackBar(content: Text('$nama berhasil diarsipkan'), backgroundColor: AppColors.warning),
         );
         _loadData();
       }
@@ -132,6 +132,11 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
           onPressed: () => context.go('/ops/master'),
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
       ),
@@ -157,7 +162,7 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
                         title: item['nama_kategori'] ?? '-',
                         subtitle: item['deskripsi'] ?? 'Tidak ada deskripsi',
                         onEdit: () => _showFormDialog(item: item),
-                        onDelete: () => _delete(item['id'], item['nama_kategori']),
+                        onArchive: () => _archive(item['id'], item['nama_kategori']),
                       );
                     },
                   ),
@@ -190,7 +195,7 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
     try {
       final res = await ApiService.get('/ruangan');
       if (res['success'] == true && mounted) {
-        setState(() => _list = res['data'] as List);
+        setState(() => _list = (res['data'] as List).where(_isActiveMasterItem).toList());
       }
     } catch (_) {}
     if (mounted) setState(() => _isLoading = false);
@@ -259,7 +264,7 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
   }
 
   Future<void> _archive(String id, String nama) async {
-    final ok = await _confirmDelete(context, nama);
+    final ok = await _confirmArchive(context, nama);
     if (!ok) return;
     try {
       // Soft delete (archive) via PUT
@@ -286,6 +291,11 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
           onPressed: () => context.go('/ops/master'),
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
       ),
@@ -312,7 +322,7 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
                         title: item['nama_ruangan'] ?? '-',
                         subtitle: item['deskripsi'] ?? 'Tidak ada deskripsi',
                         onEdit: () => _showFormDialog(item: item),
-                        onDelete: () => _archive(item['id'], item['nama_ruangan']),
+                        onArchive: () => _archive(item['id'], item['nama_ruangan']),
                       );
                     },
                   ),
@@ -350,10 +360,12 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
       ]);
       if (mounted) {
         setState(() {
-          _list = results[0]['success'] == true ? results[0]['data'] as List : [];
+          _list = results[0]['success'] == true
+              ? (results[0]['data'] as List).where(_isActiveMasterItem).toList()
+              : [];
           _users = results[1]['success'] == true
               ? (results[1]['data'] as List)
-                  .where((u) => u['role'] == 'wali_kelas')
+                  .where((u) => _isActiveMasterItem(u) && u['role'] == 'wali_kelas')
                   .toList()
               : [];
         });
@@ -432,14 +444,14 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
     if (result == true) _loadData();
   }
 
-  Future<void> _delete(String id, String nama) async {
-    final ok = await _confirmDelete(context, nama);
+  Future<void> _archive(String id, String nama) async {
+    final ok = await _confirmArchive(context, nama);
     if (!ok) return;
     try {
-      await ApiService.delete('/kelas/$id');
+      await ApiService.put('/kelas/$id', {'is_hidden': true, 'status': 'unseen'});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$nama berhasil dihapus'), backgroundColor: AppColors.success),
+          SnackBar(content: Text('$nama berhasil diarsipkan'), backgroundColor: AppColors.warning),
         );
         _loadData();
       }
@@ -459,6 +471,11 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
           onPressed: () => context.go('/ops/master'),
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
       ),
@@ -490,7 +507,7 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
                         title: item['nama_kelas'] ?? '-',
                         subtitle: 'Wali Kelas: $waliNama',
                         onEdit: () => _showFormDialog(item: item),
-                        onDelete: () => _delete(item['id'], item['nama_kelas']),
+                        onArchive: () => _archive(item['id'], item['nama_kelas']),
                       );
                     },
                   ),
@@ -539,7 +556,7 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
     try {
       final res = await ApiService.get('/users');
       if (res['success'] == true && mounted) {
-        setState(() => _list = res['data'] as List);
+        setState(() => _list = (res['data'] as List).where(_isActiveMasterItem).toList());
       }
     } catch (_) {}
     if (mounted) setState(() => _isLoading = false);
@@ -634,14 +651,14 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
     if (result == true) _loadData();
   }
 
-  Future<void> _delete(String id, String nama) async {
-    final ok = await _confirmDelete(context, nama);
+  Future<void> _archive(String id, String nama) async {
+    final ok = await _confirmArchive(context, nama);
     if (!ok) return;
     try {
-      await ApiService.delete('/users/$id');
+      await ApiService.put('/users/$id', {'is_hidden': true, 'status': 'unseen'});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$nama berhasil dihapus'), backgroundColor: AppColors.success),
+          SnackBar(content: Text('$nama berhasil diarsipkan'), backgroundColor: AppColors.warning),
         );
         _loadData();
       }
@@ -661,6 +678,11 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
           onPressed: () => context.go('/ops/master'),
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
           IconButton(icon: Icon(Icons.refresh), onPressed: _loadData),
         ],
       ),
@@ -755,13 +777,13 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
                               icon: Icon(Icons.more_vert, color: AppColors.textSecondary),
                               onSelected: (v) {
                                 if (v == 'edit') _showFormDialog(item: item);
-                                if (v == 'delete') _delete(item['id'], item['nama']);
+                                if (v == 'archive') _archive(item['id'], item['nama']);
                               },
                               itemBuilder: (_) => [
                                 const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 16), SizedBox(width: 8), Text('Edit')])),
                                 PopupMenuItem(
-                                  value: 'delete',
-                                  child: Row(children: [Icon(Icons.delete_outline, size: 16, color: Colors.red), SizedBox(width: 8), Text('Hapus', style: TextStyle(color: Colors.red))]),
+                                  value: 'archive',
+                                  child: Row(children: [Icon(Icons.archive_outlined, size: 16, color: Colors.amber.shade800), SizedBox(width: 8), Text('Arsipkan', style: TextStyle(color: Colors.amber.shade800))]),
                                 ),
                               ],
                             ),
@@ -776,6 +798,13 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
 }
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
+
+bool _isActiveMasterItem(dynamic item) {
+  if (item is! Map) return true;
+  return item['is_hidden'] != true &&
+      item['status'] != 'unseen' &&
+      item['status_data'] != 'unseen';
+}
 
 Widget _fieldLabel(String text) => Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -810,7 +839,7 @@ Widget _itemCard({
   required String title,
   required String subtitle,
   required VoidCallback onEdit,
-  required VoidCallback onDelete,
+  required VoidCallback onArchive,
 }) =>
     Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -840,13 +869,13 @@ Widget _itemCard({
             icon: Icon(Icons.more_vert, color: AppColors.textSecondary),
             onSelected: (v) {
               if (v == 'edit') onEdit();
-              if (v == 'delete') onDelete();
+              if (v == 'archive') onArchive();
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 16), SizedBox(width: 8), Text('Edit')])),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(children: [Icon(Icons.delete_outline, size: 16, color: Colors.red), SizedBox(width: 8), Text('Hapus', style: TextStyle(color: Colors.red))]),
+              PopupMenuItem(
+                value: 'archive',
+                child: Row(children: [Icon(Icons.archive_outlined, size: 16, color: Colors.amber.shade800), SizedBox(width: 8), Text('Arsipkan', style: TextStyle(color: Colors.amber.shade800))]),
               ),
             ],
           ),
@@ -868,18 +897,18 @@ Widget _emptyState(BuildContext context, String message, IconData icon) => Cente
       ),
     );
 
-Future<bool> _confirmDelete(BuildContext context, String nama) async {
+Future<bool> _confirmArchive(BuildContext context, String nama) async {
   return await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Hapus Data'),
-          content: Text('Apakah Anda yakin ingin menghapus "$nama"?'),
+          title: const Text('Arsipkan Data'),
+          content: Text('Apakah Anda yakin ingin mengarsipkan "$nama"? Data akan disembunyikan dari daftar aktif dan dapat dipulihkan dari menu Pengarsipan.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Batal')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-              child: Text('Hapus'),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.warning),
+              child: const Text('Arsipkan'),
             ),
           ],
         ),

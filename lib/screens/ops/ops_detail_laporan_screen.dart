@@ -61,8 +61,8 @@ class _OpsDetailLaporanScreenState extends State<OpsDetailLaporanScreen> {
 
     final barangProv = context.watch<BarangProvider>();
     final barangList = laporan.jenis == JenisLaporan.perKelas && laporan.kelasId != null
-        ? barangProv.allBarang.where((b) => b.kelasId == laporan.kelasId).toList()
-        : barangProv.allBarang;
+        ? barangProv.activeBarang.where((b) => b.kelasId == laporan.kelasId).toList()
+        : barangProv.activeBarang;
 
     return Scaffold(
       appBar: AppBar(
@@ -210,29 +210,30 @@ class _OpsDetailLaporanScreenState extends State<OpsDetailLaporanScreen> {
                     final confirm = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: Text('Hapus Laporan'),
-                        content: Text('Apakah Anda yakin ingin menghapus laporan ini? Data yang sudah dihapus tidak dapat dikembalikan.'),
+                        title: const Text('Arsipkan Laporan'),
+                        content: const Text('Apakah Anda yakin ingin mengarsipkan laporan ini? Laporan akan disembunyikan dari daftar aktif dan dapat dipulihkan dari menu Pengarsipan.'),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Batal')),
-                          TextButton(
+                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+                          ElevatedButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: Text('Hapus', style: TextStyle(color: Colors.red)),
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.warning),
+                            child: const Text('Arsipkan'),
                           ),
                         ],
                       ),
                     );
 
                     if (confirm == true && context.mounted) {
-                      final success = await context.read<LaporanProvider>().deleteLaporan(laporan.id);
+                      final success = await context.read<LaporanProvider>().archiveLaporan(laporan.id);
                       if (context.mounted) {
                         final err = context.read<LaporanProvider>().errorMessage;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(success
-                                ? 'Laporan berhasil dihapus'
+                                ? 'Laporan berhasil diarsipkan'
                                 : (err != null && err.isNotEmpty
                                     ? err
-                                    : 'Gagal menghapus laporan. Laporan yang sudah disetujui tidak dapat dihapus.')),
+                                    : 'Gagal mengarsipkan laporan. Laporan yang sudah disetujui tidak dapat diarsipkan.')),
                             backgroundColor: success ? AppColors.success : AppColors.error,
                           ),
                         );
@@ -242,10 +243,10 @@ class _OpsDetailLaporanScreenState extends State<OpsDetailLaporanScreen> {
                       }
                     }
                   },
-                  icon: Icon(Icons.delete_outline, color: Colors.red),
-                  label: Text('Hapus Laporan', style: TextStyle(color: Colors.red)),
+                  icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+                  label: Text('Arsipkan Laporan', style: TextStyle(color: Colors.amber.shade800)),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.red),
+                    side: BorderSide(color: Colors.amber.shade800),
                   ),
                 ),
               ),

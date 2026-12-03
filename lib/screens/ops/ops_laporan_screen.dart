@@ -60,6 +60,13 @@ class _OpsLaporanScreenState extends State<OpsLaporanScreen> with SingleTickerPr
     return Scaffold(
       appBar: AppBar(
         title: Text('Laporan'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.primary,
@@ -68,7 +75,7 @@ class _OpsLaporanScreenState extends State<OpsLaporanScreen> with SingleTickerPr
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           tabs: [
-            Tab(text: 'Semua (${laporanProv.allLaporan.length})'),
+            Tab(text: 'Semua (${laporanProv.activeLaporan.length})'),
             Tab(text: 'Diajukan (${laporanProv.getLaporanByStatus(StatusLaporan.diajukan).length})'),
             Tab(text: 'Disetujui (${laporanProv.getLaporanByStatus(StatusLaporan.disetujui).length})'),
             Tab(text: 'Revisi (${laporanProv.getLaporanByStatus(StatusLaporan.revisi).length})'),
@@ -79,7 +86,7 @@ class _OpsLaporanScreenState extends State<OpsLaporanScreen> with SingleTickerPr
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildLaporanList(laporanProv.allLaporan),
+          _buildLaporanList(laporanProv.activeLaporan),
           _buildLaporanList(laporanProv.getLaporanByStatus(StatusLaporan.diajukan)),
           _buildLaporanList(laporanProv.getLaporanByStatus(StatusLaporan.disetujui)),
           _buildLaporanList(laporanProv.getLaporanByStatus(StatusLaporan.revisi)),

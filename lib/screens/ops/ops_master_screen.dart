@@ -37,12 +37,22 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
         ApiService.get('/users'),
       ]);
       if (mounted) {
+        int activeCount(Map<String, dynamic> res) {
+          if (res['success'] != true || res['data'] is! List) return 0;
+          return (res['data'] as List)
+              .where((e) =>
+                  e['is_hidden'] != true &&
+                  e['status'] != 'unseen' &&
+                  e['status_data'] != 'unseen')
+              .length;
+        }
+
         setState(() {
           _counts = {
-            'kategori': (results[0]['success'] == true) ? (results[0]['data'] as List).length : 0,
-            'ruangan': (results[1]['success'] == true) ? (results[1]['data'] as List).length : 0,
-            'kelas': (results[2]['success'] == true) ? (results[2]['data'] as List).length : 0,
-            'pengguna': (results[3]['success'] == true) ? (results[3]['data'] as List).length : 0,
+            'kategori': activeCount(results[0]),
+            'ruangan': activeCount(results[1]),
+            'kelas': activeCount(results[2]),
+            'pengguna': activeCount(results[3]),
           };
         });
       }
@@ -57,6 +67,11 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
       appBar: AppBar(
         title: Text('Data Master'),
         actions: [
+          IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
           IconButton(
             icon: Icon(Icons.refresh),
             onPressed: _loadCounts,

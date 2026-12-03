@@ -169,10 +169,10 @@ class BarangCard extends StatelessWidget {
                     if (onDelete != null)
                       TextButton.icon(
                         onPressed: onDelete,
-                        icon: Icon(Icons.delete_outline, size: 18),
-                        label: Text('Hapus'),
+                        icon: Icon(Icons.archive_outlined, size: 18),
+                        label: Text('Arsipkan'),
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.error,
+                          foregroundColor: Colors.amber.shade800,
                           textStyle: TextStyle(fontSize: 13),
                         ),
                       ),

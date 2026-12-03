@@ -49,7 +49,7 @@ class LaporanProvider extends ChangeNotifier {
 
   /// Laporan berdasarkan status
   List<LaporanModel> getLaporanByStatus(StatusLaporan status) =>
-      _laporanList.where((l) => l.status == status).toList();
+      activeLaporan.where((l) => l.status == status).toList();
 
   /// Tambah laporan baru
   Future<bool> addLaporan(LaporanModel laporan) async {

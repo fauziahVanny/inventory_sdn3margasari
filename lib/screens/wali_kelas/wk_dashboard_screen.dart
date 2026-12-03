@@ -51,7 +51,7 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
 
     if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
-    final allBarangKelas = barangProv.allBarang;
+    final allBarangKelas = barangProv.activeBarang;
     Map<String, dynamic>? rawStats;
     if (user.kelasId != null) {
       rawStats = dashboardProv.statistikKelas != null

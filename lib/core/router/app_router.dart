@@ -22,6 +22,7 @@ import '../../screens/kepala_sekolah/ks_approval_screen.dart';
 import '../../screens/kepala_sekolah/ks_detail_laporan_screen.dart';
 import '../../screens/kepala_sekolah/ks_history_screen.dart';
 import '../../screens/shared/profile_screen.dart';
+import '../../screens/shared/archive_screen.dart';
 
 /// Konfigurasi routing aplikasi menggunakan GoRouter
 class AppRouter {
@@ -189,6 +190,10 @@ class AppRouter {
       GoRoute(
         path: '/profile',
         builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/archive',
+        builder: (_, _) => const ArchiveScreen(),
       ),
     ],
   );

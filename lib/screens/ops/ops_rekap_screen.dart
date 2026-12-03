@@ -56,6 +56,11 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
         title: Text('Rekap Data'),
         actions: [
           IconButton(
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            tooltip: 'Pengarsipan',
+            onPressed: () => context.go('/archive'),
+          ),
+          IconButton(
             icon: Icon(
               barangProv.filterKondisi != null || barangProv.filterKategoriId != null
                   ? Icons.filter_alt

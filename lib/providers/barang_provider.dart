@@ -75,7 +75,7 @@ class BarangProvider extends ChangeNotifier {
   List<BarangModel> getBarangByKelasFilter(String? kelasId) {
     if (kelasId == null) return filteredBarang;
     return _applyFilters(
-      _barangList.where((b) => b.kelasId == kelasId).toList(),
+      activeBarang.where((b) => b.kelasId == kelasId).toList(),
     );
   }
 

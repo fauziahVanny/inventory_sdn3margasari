@@ -182,6 +182,7 @@ class AppDrawer extends StatelessWidget {
         return [
           _menuItem(context, Icons.dashboard_outlined, 'Dashboard', '/wk/dashboard'),
           _menuItem(context, Icons.inventory_2_outlined, 'Daftar Barang', '/wk/barang'),
+          _menuItem(context, Icons.archive_outlined, 'Pengarsipan', '/archive'),
           _menuItem(context, Icons.person_outline, 'Profil', '/profile'),
         ];
       case UserRole.ops:
@@ -191,6 +192,7 @@ class AppDrawer extends StatelessWidget {
           _menuItem(context, Icons.description_outlined, 'Laporan', '/ops/laporan'),
           _menuItem(context, Icons.workspace_premium_rounded, 'Laporan Hasil Akhir', '/ops/hasil-akhir'),
           _menuItem(context, Icons.storage_rounded, 'Data Master', '/ops/master'),
+          _menuItem(context, Icons.archive_outlined, 'Pengarsipan', '/archive'),
           _menuItem(context, Icons.person_outline, 'Profil', '/profile'),
         ];
       case UserRole.kepalaSekolah:
