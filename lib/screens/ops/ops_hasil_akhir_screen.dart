@@ -59,6 +59,11 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
         centerTitle: false,
         actions: [
           IconButton(
+            tooltip: 'Pengarsipan',
+            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            onPressed: () => context.push('/archive'),
+          ),
+          IconButton(
             tooltip: 'Refresh',
             icon: Icon(Icons.refresh_rounded),
             onPressed: () => context.read<LaporanProvider>().fetchLaporan(),
@@ -185,46 +190,25 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
       );
     }
 
-    return isDesktop
-        ? _buildDesktopLayout(context, laporanAcc)
-        : _buildMobileLayout(context, laporanAcc);
+    return _buildTableLayout(context, laporanAcc, isDesktop);
   }
 
   // ──────────────────────────────────────────────
-  // MOBILE: ListView + Card
+  // TABEL RESPONSIF MENYESUAIKAN UKURAN LAYAR
   // ──────────────────────────────────────────────
-  Widget _buildMobileLayout(
-      BuildContext context, List<LaporanModel> list) {
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      itemCount: list.length,
-      separatorBuilder: (_, _) => SizedBox(height: 10),
-      itemBuilder: (_, i) => _HasilAkhirCard(
-        laporan: list[i],
-        isPdfLoading: _isPdfLoading,
-        onTapDetail: () =>
-            context.go('/ops/laporan/detail/${list[i].id}'),
-        onTapPdf: () => _unduhPdf(context, list[i]),
-      ),
-    );
-  }
-
-  // ──────────────────────────────────────────────
-  // DESKTOP: Tabel + tombol aksi per baris
-  // ──────────────────────────────────────────────
-  Widget _buildDesktopLayout(
-      BuildContext context, List<LaporanModel> list) {
+  Widget _buildTableLayout(
+      BuildContext context, List<LaporanModel> list, bool isDesktop) {
     final dateFormat = DateFormat('dd MMM yyyy', 'id');
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.all(isDesktop ? 24 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Header ──
           Row(
             children: [
-              // Ikon dekoratif
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -232,29 +216,34 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(Icons.workspace_premium_rounded,
-                    color: AppColors.kondisiLayak, size: 24),
+                    color: AppColors.kondisiLayak, size: isDesktop ? 24 : 20),
               ),
-              SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Laporan Hasil Akhir',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    'Rekapitulasi inventaris yang telah disetujui Kepala Sekolah',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: AppColors.textSecondary),
-                  ),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Laporan Hasil Akhir',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: isDesktop ? 20 : 17,
+                          ),
+                    ),
+                    Text(
+                      'Rekapitulasi inventaris yang telah disetujui Kepala Sekolah',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 12, vertical: 6),
@@ -266,10 +255,11 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
                           .withValues(alpha: 0.3)),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.verified_rounded,
                         size: 14, color: AppColors.kondisiLayak),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
                       '${list.length} laporan final',
                       style: TextStyle(
@@ -283,15 +273,19 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
               ),
             ],
           ),
-          SizedBox(height: 20),
+          SizedBox(height: isDesktop ? 20 : 14),
 
-          // ── Tabel ──
+          // ── Tabel Full-Width & Responsif ──
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Theme.of(context).colorScheme.outline),
+              border: Border.all(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .outline
+                      .withValues(alpha: 0.4)),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.shadow,
@@ -302,119 +296,192 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  headingRowColor:
-                      WidgetStateProperty.all(AppColors.background),
-                  headingTextStyle: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  dataTextStyle: TextStyle(
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  dividerThickness: 1,
-                  columnSpacing: 24,
-                  columns: const [
-                    DataColumn(label: Text('No')),
-                    DataColumn(label: Text('Judul Laporan')),
-                    DataColumn(label: Text('Jenis')),
-                    DataColumn(label: Text('Diajukan Oleh')),
-                    DataColumn(label: Text('Tgl Disetujui')),
-                    DataColumn(label: Text('Aksi')),
-                  ],
-                  rows: list.asMap().entries.map((entry) {
-                    final idx = entry.key;
-                    final lap = entry.value;
-
-                    final judulLaporan =
-                        lap.jenis == JenisLaporan.gabunganSekolah
-                            ? 'Laporan Gabungan Sekolah'
-                            : 'Laporan ${lap.namaKelas ?? "(Tanpa Kelas)"}';
-
-                    final tglAcc = (lap.tanggalAksi ?? lap.tanggalAcc) != null
-                        ? dateFormat.format(
-                            lap.tanggalAksi ?? lap.tanggalAcc!)
-                        : '-';
-
-                    return DataRow(
-                      cells: [
-                        DataCell(Text('${idx + 1}')),
-                        DataCell(
-                          InkWell(
-                            onTap: () => context
-                                .go('/ops/laporan/detail/${lap.id}'),
-                            child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(maxWidth: 220),
-                              child: Text(
-                                judulLaporan,
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2,
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: constraints.maxWidth,
+                      ),
+                      child: DataTable(
+                        headingRowColor: WidgetStateProperty.all(
+                          Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
+                              .withValues(alpha: 0.45),
                         ),
-                        DataCell(Text(lap.jenis.label)),
-                        DataCell(Text(lap.namaPengaju ?? '-')),
-                        DataCell(Text(tglAcc)),
-                        DataCell(
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Tombol detail
-                              Tooltip(
-                                message: 'Lihat Detail',
-                                child: IconButton(
-                                  icon: Icon(
-                                      Icons.open_in_new_rounded,
-                                      size: 18),
-                                  color: AppColors.primary,
-                                  onPressed: () => context.go(
+                        headingTextStyle: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: isDesktop ? 13 : 12,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant,
+                        ),
+                        dataTextStyle: TextStyle(
+                          fontSize: isDesktop ? 13 : 12,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                        dividerThickness: 1,
+                        horizontalMargin: isDesktop ? 24 : 14,
+                        columnSpacing: isDesktop ? 28 : 16,
+                        columns: const [
+                          DataColumn(label: Text('No')),
+                          DataColumn(label: Text('Judul Laporan')),
+                          DataColumn(label: Text('Jenis')),
+                          DataColumn(label: Text('Diajukan Oleh')),
+                          DataColumn(label: Text('Tgl Disetujui')),
+                          DataColumn(label: Text('Aksi')),
+                        ],
+                        rows: list.asMap().entries.map((entry) {
+                          final idx = entry.key;
+                          final lap = entry.value;
+
+                          final judulLaporan =
+                              lap.jenis == JenisLaporan.gabunganSekolah
+                                  ? 'Laporan Gabungan Sekolah'
+                                  : 'Laporan ${lap.namaKelas ?? "(Tanpa Kelas)"}';
+
+                          final tglAcc =
+                              (lap.tanggalAksi ?? lap.tanggalAcc) != null
+                                  ? dateFormat.format(
+                                      lap.tanggalAksi ?? lap.tanggalAcc!)
+                                  : '-';
+
+                          return DataRow(
+                            cells: [
+                              DataCell(Text('${idx + 1}')),
+                              DataCell(
+                                InkWell(
+                                  onTap: () => context.go(
                                       '/ops/laporan/detail/${lap.id}'),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                        maxWidth: isDesktop ? 260 : 180),
+                                    child: Text(
+                                      judulLaporan,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 2,
+                                      style: TextStyle(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                              SizedBox(width: 4),
-                              // Tombol PDF
-                              Tooltip(
-                                message: 'Unduh PDF',
-                                child: IconButton(
-                                  icon: _isPdfLoading
-                                      ? SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                              strokeWidth: 2),
-                                        )
-                                      : Icon(
-                                          Icons.picture_as_pdf_rounded,
-                                          size: 18),
-                                  color: AppColors.error,
-                                  onPressed: _isPdfLoading
-                                      ? null
-                                      : () => _unduhPdf(context, lap),
+                              DataCell(Text(lap.jenis.label)),
+                              DataCell(Text(lap.namaPengaju ?? '-')),
+                              DataCell(Text(tglAcc)),
+                              DataCell(
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Tooltip(
+                                      message: 'Lihat Detail',
+                                      child: IconButton(
+                                        icon: const Icon(
+                                            Icons.open_in_new_rounded,
+                                            size: 18),
+                                        color: AppColors.primary,
+                                        visualDensity: VisualDensity.compact,
+                                        onPressed: () => context.go(
+                                            '/ops/laporan/detail/${lap.id}'),
+                                      ),
+                                    ),
+                                    Tooltip(
+                                      message: 'Unduh PDF',
+                                      child: IconButton(
+                                        icon: _isPdfLoading
+                                            ? const SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                        strokeWidth: 2),
+                                              )
+                                            : const Icon(
+                                                Icons.picture_as_pdf_rounded,
+                                                size: 18),
+                                        color: AppColors.error,
+                                        visualDensity: VisualDensity.compact,
+                                        onPressed: _isPdfLoading
+                                            ? null
+                                            : () => _unduhPdf(context, lap),
+                                      ),
+                                    ),
+                                    Tooltip(
+                                      message: 'Arsipkan Laporan',
+                                      child: IconButton(
+                                        icon: const Icon(
+                                            Icons.archive_outlined,
+                                            size: 18),
+                                        color: Colors.amber.shade800,
+                                        visualDensity: VisualDensity.compact,
+                                        onPressed: () => _confirmArchiveLaporan(
+                                            context, lap, judulLaporan),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      ],
-                    );
-                  }).toList(),
-                ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmArchiveLaporan(
+      BuildContext context, LaporanModel laporan, String judul) async {
+    final confirm = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Arsipkan Laporan'),
+            content: Text(
+              'Apakah Anda yakin ingin mengarsipkan "$judul"? Laporan akan dipindahkan ke menu Pengarsipan dan dapat dipulihkan kapan saja.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style:
+                    ElevatedButton.styleFrom(backgroundColor: AppColors.warning),
+                child: const Text('Arsipkan'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+
+    if (!confirm || !context.mounted) return;
+
+    final prov = context.read<LaporanProvider>();
+    final success = await prov.archiveLaporan(laporan.id);
+    if (context.mounted) {
+      final err = prov.errorMessage;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success
+              ? '"$judul" berhasil diarsipkan'
+              : (err != null && err.isNotEmpty
+                  ? err
+                  : 'Gagal mengarsipkan laporan.')),
+          backgroundColor: success ? AppColors.success : AppColors.error,
+        ),
+      );
+    }
   }
 
   // ──────────────────────────────────────────────
@@ -707,225 +774,6 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
                 fontSize: 13, fontWeight: pw.FontWeight.bold)),
         pw.Text(label, style: const pw.TextStyle(fontSize: 8)),
       ],
-    );
-  }
-}
-
-// ──────────────────────────────────────────────
-// Card untuk tampilan Mobile
-// ──────────────────────────────────────────────
-class _HasilAkhirCard extends StatelessWidget {
-  final LaporanModel laporan;
-  final bool isPdfLoading;
-  final VoidCallback onTapDetail;
-  final VoidCallback onTapPdf;
-
-  const _HasilAkhirCard({
-    required this.laporan,
-    required this.isPdfLoading,
-    required this.onTapDetail,
-    required this.onTapPdf,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final dateFormat = DateFormat('dd MMM yyyy', 'id');
-
-    final judulLaporan = laporan.jenis == JenisLaporan.gabunganSekolah
-        ? 'Laporan Gabungan Sekolah'
-        : 'Laporan ${laporan.namaKelas ?? "(Tanpa Kelas)"}';
-
-    final tglAcc = (laporan.tanggalAksi ?? laporan.tanggalAcc) != null
-        ? dateFormat
-            .format(laporan.tanggalAksi ?? laporan.tanggalAcc!)
-        : 'Tidak tercatat';
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTapDetail,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-                color: AppColors.kondisiLayak.withValues(alpha: 0.3)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ── Baris atas: judul + badge ACC ──
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Ikon laporan
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.kondisiLayak
-                            .withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        Icons.description_rounded,
-                        size: 20,
-                        color: AppColors.kondisiLayak,
-                      ),
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            judulLaporan,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            laporan.jenis.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    // Badge ACC
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppColors.kondisiLayak
-                            .withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                            color: AppColors.kondisiLayak
-                                .withValues(alpha: 0.3)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.verified_rounded,
-                              size: 12, color: AppColors.kondisiLayak),
-                          SizedBox(width: 4),
-                          Text(
-                            'FINAL',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.kondisiLayak,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12),
-                Divider(
-                    height: 1, thickness: 1, color: Theme.of(context).colorScheme.outline),
-                SizedBox(height: 12),
-
-                // ── Info baris ──
-                Row(
-                  children: [
-                    Icon(Icons.person_outline_rounded,
-                        size: 14, color: AppColors.textSecondary),
-                    SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Oleh: ${laporan.namaPengaju ?? '-'}',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColors.textSecondary),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    SizedBox(width: 12),
-                    Icon(Icons.calendar_today_rounded,
-                        size: 12, color: AppColors.textSecondary),
-                    SizedBox(width: 4),
-                    Text(
-                      tglAcc,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 14),
-
-                // ── Tombol aksi ──
-                Row(
-                  children: [
-                    // Lihat Detail
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: onTapDetail,
-                        icon: Icon(Icons.open_in_new_rounded,
-                            size: 16),
-                        label: Text('Lihat Detail'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.primary),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          textStyle: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 10),
-                    // Unduh PDF
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: isPdfLoading ? null : onTapPdf,
-                        icon: isPdfLoading
-                            ? SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white),
-                              )
-                            : Icon(Icons.picture_as_pdf_rounded,
-                                size: 16),
-                        label: Text(
-                            isPdfLoading ? 'Menyiapkan...' : 'Unduh PDF'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.error,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          textStyle: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
