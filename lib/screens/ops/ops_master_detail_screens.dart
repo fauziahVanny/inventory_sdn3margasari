@@ -36,7 +36,9 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
   Future<void> _showFormDialog({Map<String, dynamic>? item}) async {
     final isEdit = item != null;
     final namaCtrl = TextEditingController(text: isEdit ? item['nama_kategori'] : '');
-    final kodeCtrl = TextEditingController(text: isEdit ? item['kode_kategori'] : '');
+    final kodeCtrl = TextEditingController(
+      text: isEdit ? (item['kode'] ?? item['kode_kategori'] ?? '') : '',
+    );
     final deskCtrl = TextEditingController(text: isEdit ? item['deskripsi'] : '');
 
     final result = await showDialog<bool>(
@@ -158,7 +160,7 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
                     itemBuilder: (ctx, i) {
                       final item = _list[i] as Map<String, dynamic>;
                       return _itemCard(context: context,
-                        leading: _kodeBadge(item['kode_kategori'] ?? '?', const Color(0xFF1565C0)),
+                        leading: _kategoriLeadingImage(item),
                         title: item['nama_kategori'] ?? '-',
                         subtitle: item['deskripsi'] ?? 'Tidak ada deskripsi',
                         onEdit: () => _showFormDialog(item: item),
@@ -798,6 +800,46 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
 }
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
+
+String? _kategoriImageAsset(Map<String, dynamic> item) {
+  final kode = (item['kode'] ?? item['kode_kategori'] ?? '').toString().trim().toUpperCase();
+  final nama = (item['nama_kategori'] ?? '').toString().trim().toLowerCase();
+
+  if (kode == 'EL' || nama.contains('elektronik')) {
+    return 'assets/images/kategori_elektronik.jpg';
+  }
+  if (kode == 'FR' || nama.contains('furniture') || nama.contains('mebel')) {
+    return 'assets/images/kategori_furniture.jpg';
+  }
+  if (kode == 'PK' || nama.contains('perkakas') || nama.contains('alat')) {
+    return 'assets/images/kategori_perkakas.jpg';
+  }
+  return null;
+}
+
+Widget _kategoriLeadingImage(Map<String, dynamic> item) {
+  final kode = (item['kode'] ?? item['kode_kategori'] ?? '?').toString();
+  final safeKode = kode.isEmpty ? '?' : kode;
+  final assetPath = _kategoriImageAsset(item);
+  if (assetPath == null) {
+    return _kodeBadge(safeKode, const Color(0xFF1565C0));
+  }
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: Container(
+      width: 52,
+      height: 52,
+      color: AppColors.primarySurface,
+      child: Image.asset(
+        assetPath,
+        width: 52,
+        height: 52,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _kodeBadge(safeKode, const Color(0xFF1565C0)),
+      ),
+    ),
+  );
+}
 
 bool _isActiveMasterItem(dynamic item) {
   if (item is! Map) return true;
