@@ -249,10 +249,26 @@ class _OpsDetailLaporanScreenState extends State<OpsDetailLaporanScreen> {
                       }
                     }
                   },
-                  icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
-                  label: Text('Arsipkan Laporan', style: TextStyle(color: Colors.amber.shade800)),
+                  icon: Icon(
+                    Icons.archive_outlined,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.amber.shade300
+                        : Colors.amber.shade800,
+                  ),
+                  label: Text(
+                    'Arsipkan Laporan',
+                    style: TextStyle(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.amber.shade300
+                          : Colors.amber.shade800,
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.amber.shade800),
+                    side: BorderSide(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.amber.shade300
+                          : Colors.amber.shade800,
+                    ),
                   ),
                 ),
               ),

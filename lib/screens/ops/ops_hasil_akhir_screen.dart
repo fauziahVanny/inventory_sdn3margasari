@@ -50,6 +50,8 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
       });
 
     final isDesktop = MediaQuery.of(context).size.width >= 720;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
 
     return Scaffold(
       appBar: AppBar(
@@ -60,7 +62,7 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
         actions: [
           IconButton(
             tooltip: 'Pengarsipan',
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(Icons.archive_outlined, color: archiveColor),
             onPressed: () => context.push('/archive'),
           ),
           IconButton(
@@ -363,7 +365,7 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       maxLines: 2,
                                       style: TextStyle(
-                                        color: AppColors.primary,
+                                        color: Theme.of(context).colorScheme.primary,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -383,7 +385,7 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
                                         icon: const Icon(
                                             Icons.open_in_new_rounded,
                                             size: 18),
-                                        color: AppColors.primary,
+                                        color: Theme.of(context).colorScheme.primary,
                                         visualDensity: VisualDensity.compact,
                                         onPressed: () => context.go(
                                             '/ops/laporan/detail/${lap.id}'),
@@ -416,7 +418,9 @@ class _OpsHasilAkhirScreenState extends State<OpsHasilAkhirScreen> {
                                         icon: const Icon(
                                             Icons.archive_outlined,
                                             size: 18),
-                                        color: Colors.amber.shade800,
+                                        color: Theme.of(context).brightness == Brightness.dark
+                                            ? Colors.amber.shade300
+                                            : Colors.amber.shade800,
                                         visualDensity: VisualDensity.compact,
                                         onPressed: () => _confirmArchiveLaporan(
                                             context, lap, judulLaporan),

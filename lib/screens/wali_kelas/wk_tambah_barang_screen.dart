@@ -340,7 +340,9 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
                         enabled: false,
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: Colors.grey.shade100,
+                          fillColor: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white10
+                              : Colors.grey.shade100,
                           prefixIcon: Icon(Icons.meeting_room_outlined),
                         ),
                       ),
@@ -367,39 +369,45 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
 
                     // Kode barang preview
                     if (_generatedKode.isNotEmpty || isEditing)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.qr_code, color: AppColors.primary, size: 22),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Kode Barang (Otomatis)',
-                                    style: Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                  Text(
-                                    _generatedKode.isEmpty ? '-' : _generatedKode,
-                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      fontFamily: 'monospace',
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                      Builder(
+                        builder: (context) {
+                          final isDark = Theme.of(context).brightness == Brightness.dark;
+                          final primaryColor = Theme.of(context).colorScheme.primary;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: primaryColor.withValues(alpha: isDark ? 0.16 : 0.10),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: primaryColor.withValues(alpha: isDark ? 0.35 : 0.25)),
                             ),
-                          ],
-                        ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.qr_code, color: primaryColor, size: 22),
+                                SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Kode Barang (Otomatis)',
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                      ),
+                                      Text(
+                                        _generatedKode.isEmpty ? '-' : _generatedKode,
+                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                          fontFamily: 'monospace',
+                                          color: primaryColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
 
                     // ══════════════════════════════════════════════════════════════════
@@ -660,7 +668,16 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Hilang', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey[700])),
+                                Text(
+                                  'Hilang',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context).brightness == Brightness.dark
+                                        ? Colors.grey[300]
+                                        : Colors.grey[700],
+                                  ),
+                                ),
                                 SizedBox(height: 4),
                                 TextFormField(
                                   controller: _jumlahHilangController,
@@ -714,17 +731,18 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.primarySurface,
+                            color: Theme.of(context).colorScheme.primary.withValues(
+                                alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.auto_awesome, size: 12, color: AppColors.primary),
+                              Icon(Icons.auto_awesome, size: 12, color: Theme.of(context).colorScheme.primary),
                               SizedBox(width: 4),
                               Text(
                                 'Otomatis Terhitung',
-                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.primary),
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.primary),
                               ),
                             ],
                           ),
@@ -741,9 +759,9 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
                         fillColor: Theme.of(context).brightness == Brightness.dark
                             ? Colors.white10
                             : Colors.grey.shade100,
-                        prefixIcon: Icon(Icons.calculate_outlined, color: AppColors.primary),
+                        prefixIcon: Icon(Icons.calculate_outlined, color: Theme.of(context).colorScheme.primary),
                         helperText: 'Dihitung real-time: Layak + Rusak Sedang + Rusak Berat + Hilang',
-                        helperStyle: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        helperStyle: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return 'Jumlah awal wajib terhitung';
@@ -826,23 +844,25 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
   }
 
   Widget _buildSectionHeader(String title, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
     return Container(
       margin: const EdgeInsets.only(top: 8, bottom: 14),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
+        color: primaryColor.withValues(alpha: isDark ? 0.16 : 0.08),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.primary),
+          Icon(icon, size: 18, color: primaryColor),
           SizedBox(width: 8),
           Text(
             title,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: primaryColor,
             ),
           ),
         ],
@@ -910,7 +930,16 @@ class _WkTambahBarangScreenState extends State<WkTambahBarangScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(labelHilang, style: TextStyle(fontSize: 12, color: Colors.grey[700], fontWeight: FontWeight.w600)),
+              Text(
+                labelHilang,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.grey[300]
+                      : Colors.grey[700],
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               SizedBox(height: 4),
               TextFormField(
                 controller: _jumlahHilangController,

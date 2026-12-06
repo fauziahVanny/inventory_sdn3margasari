@@ -210,12 +210,13 @@ class AppDrawer extends StatelessWidget {
     final isActive = currentLocation == route;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final activeColor = theme.colorScheme.primary;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         color: isActive
-            ? AppColors.primary.withValues(alpha: isDark ? 0.2 : 0.08)
+            ? activeColor.withValues(alpha: isDark ? 0.2 : 0.08)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
@@ -225,13 +226,13 @@ class AppDrawer extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: isActive
-                ? AppColors.primary.withValues(alpha: 0.15)
+                ? activeColor.withValues(alpha: 0.18)
                 : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
             icon,
-            color: isActive ? AppColors.primary : theme.colorScheme.onSurfaceVariant,
+            color: isActive ? activeColor : theme.colorScheme.onSurfaceVariant,
             size: 20,
           ),
         ),
@@ -240,7 +241,7 @@ class AppDrawer extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-            color: isActive ? AppColors.primary : theme.colorScheme.onSurface,
+            color: isActive ? activeColor : theme.colorScheme.onSurface,
           ),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

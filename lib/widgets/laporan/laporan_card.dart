@@ -20,6 +20,11 @@ class LaporanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('dd MMM yyyy', 'id');
     final namaKelas = laporan.namaKelas;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final badgeColor = laporan.jenis == JenisLaporan.gabunganSekolah
+        ? theme.colorScheme.secondary
+        : theme.colorScheme.primary;
 
 
     return GestureDetector(
@@ -27,9 +32,9 @@ class LaporanCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.35)),
+          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.35)),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadow,
@@ -49,18 +54,14 @@ class LaporanCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: laporan.jenis == JenisLaporan.gabunganSekolah
-                          ? AppColors.secondarySurface
-                          : AppColors.primarySurface,
+                      color: badgeColor.withValues(alpha: isDark ? 0.18 : 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       laporan.jenis == JenisLaporan.gabunganSekolah
                           ? Icons.summarize
                           : Icons.description_outlined,
-                      color: laporan.jenis == JenisLaporan.gabunganSekolah
-                          ? AppColors.secondary
-                          : AppColors.primary,
+                      color: badgeColor,
                       size: 24,
                     ),
                   ),

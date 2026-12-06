@@ -20,6 +20,10 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -29,10 +33,10 @@ class EmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.primarySurface,
+                color: primaryColor.withValues(alpha: isDark ? 0.18 : 0.10),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 56, color: AppColors.primary.withValues(alpha: 0.5)),
+              child: Icon(icon, size: 56, color: primaryColor.withValues(alpha: 0.75)),
             ),
             SizedBox(height: 24),
             Text(

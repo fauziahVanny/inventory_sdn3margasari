@@ -62,15 +62,17 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         leadingWidth: 88,
         leading: const AppBarBackAndMenu(fallbackRoute: '/ops/dashboard'),
         title: Text('Data Master'),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(Icons.archive_outlined, color: archiveColor),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
@@ -172,7 +174,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
                     title: 'Kategori',
                     subtitle: 'Jenis barang inventaris',
                     count: _counts['kategori']!,
-                    color: const Color(0xFF1565C0),
+                    color: isDark ? const Color(0xFF64B5F6) : const Color(0xFF1565C0),
                     route: '/ops/master/kategori',
                   ),
                   _masterCard(
@@ -181,7 +183,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
                     title: 'Ruangan',
                     subtitle: 'Lokasi penyimpanan barang',
                     count: _counts['ruangan']!,
-                    color: const Color(0xFF00897B),
+                    color: isDark ? const Color(0xFF4DB6AC) : const Color(0xFF00897B),
                     route: '/ops/master/ruangan',
                   ),
                   _masterCard(
@@ -190,7 +192,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
                     title: 'Kelas',
                     subtitle: 'Daftar kelas di sekolah',
                     count: _counts['kelas']!,
-                    color: const Color(0xFFE65100),
+                    color: isDark ? const Color(0xFFFFB74D) : const Color(0xFFE65100),
                     route: '/ops/master/kelas',
                   ),
                   _masterCard(
@@ -199,7 +201,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
                     title: 'Pengguna',
                     subtitle: 'Akun dan hak akses',
                     count: _counts['pengguna']!,
-                    color: const Color(0xFF6A1B9A),
+                    color: isDark ? const Color(0xFFCE93D8) : const Color(0xFF6A1B9A),
                     route: '/ops/master/pengguna',
                   ),
                 ],
@@ -211,9 +213,9 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.info.withValues(alpha: 0.08),
+                  color: AppColors.info.withValues(alpha: isDark ? 0.14 : 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.info.withValues(alpha: 0.25)),
+                  border: Border.all(color: AppColors.info.withValues(alpha: isDark ? 0.35 : 0.25)),
                 ),
                 child: Row(
                   children: [
@@ -224,7 +226,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
                         'Data master merupakan data referensi yang digunakan di seluruh sistem inventaris. Perubahan akan langsung berdampak pada data barang dan laporan.',
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurface,
                           height: 1.5,
                         ),
                       ),
@@ -248,6 +250,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
     required Color color,
     required String route,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => context.go(route),
       child: Container(
@@ -255,7 +258,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.6)),
+          border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: isDark ? 0.35 : 0.6)),
           boxShadow: [
             BoxShadow(
               color: color.withValues(alpha: 0.08),
@@ -272,7 +275,7 @@ class _OpsMasterScreenState extends State<OpsMasterScreen> {
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: color.withValues(alpha: isDark ? 0.18 : 0.1),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: color, size: 26),

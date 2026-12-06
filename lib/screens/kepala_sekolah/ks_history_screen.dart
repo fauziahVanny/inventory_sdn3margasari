@@ -140,14 +140,15 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
                     Container(
                       width: 96,
                       height: 96,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primarySurface,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary.withValues(
+                            alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.12),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.history_toggle_off_rounded,
                         size: 48,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                     SizedBox(height: 20),
@@ -230,14 +231,15 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySurface,
+                  color: Theme.of(context).colorScheme.primary.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '${list.length} laporan',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -250,7 +252,7 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           SizedBox(height: 20),
           Container(
@@ -272,8 +274,9 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
-                  headingRowColor:
-                      WidgetStateProperty.all(AppColors.background),
+                  headingRowColor: WidgetStateProperty.all(
+                    Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                  ),
                   headingTextStyle: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -323,7 +326,7 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
                               overflow: TextOverflow.ellipsis,
                               maxLines: 2,
                               style: TextStyle(
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -341,7 +344,7 @@ class _KsHistoryScreenState extends State<KsHistoryScreen> {
                             child: IconButton(
                               icon: Icon(Icons.open_in_new_rounded,
                                   size: 18),
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               onPressed: () => context
                                   .go('/ks/history/detail/${lap.id}'),
                             ),
@@ -479,8 +482,8 @@ class _HistoryCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           // Abu-abu & italic untuk data lama yang null
                           color: laporan.tanggalAksi != null
-                              ? AppColors.textPrimary
-                              : AppColors.textHint,
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                           fontStyle: laporan.tanggalAksi != null
                               ? FontStyle.normal
                               : FontStyle.italic,
@@ -564,7 +567,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
         SizedBox(width: 6),
         Text(
           '$label: ',

@@ -56,6 +56,10 @@ class _OpsLaporanScreenState extends State<OpsLaporanScreen> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final laporanProv = context.watch<LaporanProvider>();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,16 +68,16 @@ class _OpsLaporanScreenState extends State<OpsLaporanScreen> with SingleTickerPr
         title: Text('Laporan'),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(Icons.archive_outlined, color: archiveColor),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textSecondary,
-          indicatorColor: AppColors.primary,
+          labelColor: primaryColor,
+          unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+          indicatorColor: primaryColor,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           tabs: [

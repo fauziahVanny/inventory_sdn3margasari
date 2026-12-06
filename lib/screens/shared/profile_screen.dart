@@ -71,7 +71,8 @@ class ProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.primarySurface,
+                color: Theme.of(context).colorScheme.primary.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.12),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -79,7 +80,7 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ),
@@ -158,7 +159,7 @@ class ProfileScreen extends StatelessWidget {
   Widget _profileRow(BuildContext context, IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
+        Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
         SizedBox(width: 12),
         Expanded(
           child: Column(

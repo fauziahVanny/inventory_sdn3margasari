@@ -88,6 +88,10 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
       'draft': 0, 'diajukan': 0, 'disetujui': 0, 'revisi': 0
     };
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Dashboard OPS'),
@@ -189,7 +193,7 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                       context,
                       title: 'Data Master',
                       icon: Icons.storage_rounded,
-                      color: const Color(0xFF5C35C9),
+                      color: isDark ? const Color(0xFFB39DDB) : const Color(0xFF5C35C9),
                       route: '/ops/master',
                     ),
                   ),
@@ -199,7 +203,7 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                       context,
                       title: 'Buat Laporan',
                       icon: Icons.add_chart_rounded,
-                      color: AppColors.primary,
+                      color: primaryColor,
                       route: '/ops/laporan', // Can adjust route later if there's a specific route for creating
                     ),
                   ),
@@ -230,14 +234,14 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                       icon: Icons.archive_outlined,
                       label: 'Diarsip',
                       value: '${stats['total_diarsip'] ?? archivedBarang.length}',
-                      color: Colors.amber.shade800,
+                      color: archiveColor,
                       onTap: () => context.push('/archive'),
                     ),
                     StatCard(
                       icon: Icons.inventory_2,
                       label: 'Total',
                       value: '${stats['total_item'] ?? 0}',
-                      color: AppColors.primary,
+                      color: primaryColor,
                       onTap: () => context.go('/ops/rekap'),
                     ),
                     StatCard(
@@ -331,7 +335,7 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
+                          color: primaryColor.withValues(alpha: isDark ? 0.2 : 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
@@ -340,7 +344,7 @@ class _OpsDashboardScreenState extends State<OpsDashboardScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: primaryColor,
                             ),
                           ),
                         ),

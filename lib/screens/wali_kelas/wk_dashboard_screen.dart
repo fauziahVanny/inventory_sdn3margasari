@@ -48,6 +48,9 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
     final barangProv = context.watch<BarangProvider>();
     final dashboardProv = context.watch<DashboardProvider>();
     final user = auth.currentUser;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
 
     if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
@@ -71,7 +74,7 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
             Text('Dashboard'),
             Text(
               user.namaKelas ?? user.role.label,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -87,7 +90,7 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
             ),
           ),
           IconButton(
-            icon: Icon(Icons.print, color: AppColors.primary),
+            icon: Icon(Icons.print, color: primaryColor),
             tooltip: 'Cetak Laporan PDF',
             onPressed: () => PdfHelper.generateAndDownloadWkPdf(context, allBarangKelas, user),
           ),
@@ -178,14 +181,14 @@ class _WkDashboardScreenState extends State<WkDashboardScreen> {
                       icon: Icons.archive_outlined,
                       label: 'Diarsip',
                       value: '${stats['total_diarsip'] ?? 0}',
-                      color: Colors.amber.shade800,
+                      color: archiveColor,
                       onTap: () => context.push('/archive'),
                     ),
                     StatCard(
                       icon: Icons.inventory_2,
                       label: 'Total',
                       value: '${stats['total_item'] ?? 0}',
-                      color: AppColors.primary,
+                      color: primaryColor,
                       onTap: () => context.go('/wk/barang'),
                     ),
                     StatCard(

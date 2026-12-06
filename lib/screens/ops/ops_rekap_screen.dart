@@ -47,6 +47,8 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
   @override
   Widget build(BuildContext context) {
     final barangProv = context.watch<BarangProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
     final barangList = _selectedKelasId != null
         ? barangProv.getBarangByKelasFilter(_selectedKelasId)
         : barangProv.filteredBarang;
@@ -58,7 +60,7 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
         title: Text('Rekap Data'),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(Icons.archive_outlined, color: archiveColor),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
@@ -67,6 +69,9 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
               barangProv.filterKondisi != null || barangProv.filterKategoriId != null
                   ? Icons.filter_alt
                   : Icons.filter_alt_outlined,
+              color: barangProv.filterKondisi != null || barangProv.filterKategoriId != null
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
             ),
             onPressed: () => _showFilterSheet(context, barangProv),
           ),
@@ -149,13 +154,28 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
 
   Widget _kelasChip(String? kelasId, String label) {
     final isSelected = _selectedKelasId == kelasId;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: FilterChip(
-        label: Text(label),
+        label: Text(
+          label,
+          style: TextStyle(
+            color: isSelected
+                ? (isDark ? Colors.white : AppColors.primary)
+                : Theme.of(context).colorScheme.onSurface,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
         selected: isSelected,
-        selectedColor: AppColors.primarySurface,
-        checkmarkColor: AppColors.primary,
+        backgroundColor: isDark ? const Color(0xFF262638) : null,
+        selectedColor: isDark ? AppColors.primary : AppColors.primarySurface,
+        checkmarkColor: isDark ? Colors.white : AppColors.primary,
+        side: BorderSide(
+          color: isSelected
+              ? (isDark ? AppColors.primaryLight : AppColors.primary)
+              : Theme.of(context).colorScheme.outline.withValues(alpha: 0.35),
+        ),
         onSelected: (_) {
           setState(() => _selectedKelasId = kelasId);
         },
@@ -194,12 +214,24 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
               SizedBox(height: 8),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: KondisiBarang.values.map((k) {
+                  final selected = prov.filterKondisi == k;
+                  final isDark = Theme.of(ctx).brightness == Brightness.dark;
                   return FilterChip(
-                    label: Text(k.label),
-                    selected: prov.filterKondisi == k,
-                    onSelected: (selected) {
-                      prov.setFilterKondisi(selected ? k : null);
+                    label: Text(
+                      k.label,
+                      style: TextStyle(
+                        color: selected
+                            ? (isDark ? Colors.white : AppColors.primary)
+                            : Theme.of(ctx).colorScheme.onSurface,
+                      ),
+                    ),
+                    selected: selected,
+                    selectedColor: isDark ? AppColors.primary : AppColors.primarySurface,
+                    checkmarkColor: isDark ? Colors.white : AppColors.primary,
+                    onSelected: (isSelected) {
+                      prov.setFilterKondisi(isSelected ? k : null);
                       Navigator.pop(ctx);
                     },
                   );
@@ -210,12 +242,24 @@ class _OpsRekapScreenState extends State<OpsRekapScreen> {
               SizedBox(height: 8),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: _kategoriList.map((k) {
+                  final selected = prov.filterKategoriId == k['id'];
+                  final isDark = Theme.of(ctx).brightness == Brightness.dark;
                   return FilterChip(
-                    label: Text(k['nama_kategori'] ?? 'Kategori'),
-                    selected: prov.filterKategoriId == k['id'],
-                    onSelected: (selected) {
-                      prov.setFilterKategori(selected ? k['id'] : null);
+                    label: Text(
+                      k['nama_kategori'] ?? 'Kategori',
+                      style: TextStyle(
+                        color: selected
+                            ? (isDark ? Colors.white : AppColors.primary)
+                            : Theme.of(ctx).colorScheme.onSurface,
+                      ),
+                    ),
+                    selected: selected,
+                    selectedColor: isDark ? AppColors.primary : AppColors.primarySurface,
+                    checkmarkColor: isDark ? Colors.white : AppColors.primary,
+                    onSelected: (isSelected) {
+                      prov.setFilterKategori(isSelected ? k['id'] : null);
                       Navigator.pop(ctx);
                     },
                   );

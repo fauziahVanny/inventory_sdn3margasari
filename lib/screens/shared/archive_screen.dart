@@ -70,6 +70,8 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     }
 
     // Operator Sekolah: arsip data barang & arsip laporan
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -77,14 +79,14 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
           leadingWidth: 88,
           leading: AppBarBackAndMenu(fallbackRoute: homeRoute),
           title: const Text('Pengarsipan'),
-          bottom: const TabBar(
-            tabs: [
+          bottom: TabBar(
+            tabs: const [
               Tab(text: 'Barang'),
               Tab(text: 'Laporan'),
             ],
-            indicatorColor: AppColors.primary,
-            labelColor: AppColors.primary,
-            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: primaryColor,
+            labelColor: primaryColor,
+            unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         drawer: const AppDrawer(),
@@ -225,7 +227,7 @@ class _ArchivedBarangCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 fontFamily: 'monospace',
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontSize: 11,
                               ),
                         ),
@@ -247,7 +249,7 @@ class _ArchivedBarangCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.category_outlined, size: 14, color: AppColors.textSecondary),
+                      Icon(Icons.category_outlined, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                       Text(barang.namaKategori ?? '-',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
@@ -257,7 +259,7 @@ class _ArchivedBarangCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.room_outlined, size: 14, color: AppColors.textSecondary),
+                      Icon(Icons.room_outlined, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                       Text(barang.namaRuangan ?? '-',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
@@ -267,7 +269,7 @@ class _ArchivedBarangCard extends StatelessWidget {
                   Text(
                     '${barang.jumlahSekarang}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -455,7 +457,7 @@ class _ArchivedLaporanCard extends StatelessWidget {
                       Text(
                         laporan.namaKelas ?? 'Gabungan Sekolah',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                       ),
                     ],
@@ -467,14 +469,14 @@ class _ArchivedLaporanCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.person_outline, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.person_outline, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(
                   laporan.namaPengaju ?? '-',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(width: 16),
-                const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.calendar_today_outlined, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(
                   '${laporan.tanggalPengajuan.day}/${laporan.tanggalPengajuan.month}/${laporan.tanggalPengajuan.year}',

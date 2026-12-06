@@ -114,7 +114,15 @@ class WkDetailBarangScreen extends StatelessWidget {
               _infoRow(context, 'Layak', '${barang.jumlahLayak} unit', Icons.check_circle_outline, color: AppColors.success),
               _infoRow(context, 'Rusak Sedang', '${barang.jumlahRusakSedang} unit', Icons.build_outlined, color: AppColors.warning),
               _infoRow(context, 'Rusak Berat', '${barang.jumlahRusakBerat} unit', Icons.error_outline, color: AppColors.error),
-              _infoRow(context, 'Hilang', '${barang.jumlahHilang} unit', Icons.help_outline, color: Colors.grey),
+              _infoRow(
+                context,
+                'Hilang',
+                '${barang.jumlahHilang} unit',
+                Icons.help_outline,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.grey.shade400
+                    : Colors.grey.shade700,
+              ),
             ]),
             SizedBox(height: 20),
 
@@ -231,7 +239,7 @@ class WkDetailBarangScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: color ?? AppColors.textSecondary),
+          Icon(icon, size: 20, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
           SizedBox(width: 12),
           Expanded(
             child: Column(

@@ -195,7 +195,7 @@ class _KsDashboardScreenState extends State<KsDashboardScreen> {
                       icon: Icons.inventory_2,
                       label: 'Total',
                       value: '${stats['total_item'] ?? 0}',
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     StatCard(
                       icon: Icons.warning_amber,

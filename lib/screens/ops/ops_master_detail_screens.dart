@@ -126,7 +126,6 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Kategori Barang'),
         leading: IconButton(
@@ -135,7 +134,12 @@ class _OpsMasterKategoriScreenState extends State<OpsMasterKategoriScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(
+              Icons.archive_outlined,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.amber.shade300
+                  : Colors.amber.shade800,
+            ),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
@@ -285,7 +289,6 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Ruangan'),
         leading: IconButton(
@@ -294,7 +297,12 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(
+              Icons.archive_outlined,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.amber.shade300
+                  : Colors.amber.shade800,
+            ),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
@@ -306,6 +314,7 @@ class _OpsMasterRuanganScreenState extends State<OpsMasterRuanganScreen> {
         icon: Icon(Icons.add),
         label: Text('Tambah'),
         backgroundColor: const Color(0xFF00897B),
+        foregroundColor: Colors.white,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -465,7 +474,6 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Kelas'),
         leading: IconButton(
@@ -474,7 +482,12 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(
+              Icons.archive_outlined,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.amber.shade300
+                  : Colors.amber.shade800,
+            ),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
@@ -486,6 +499,7 @@ class _OpsMasterKelasScreenState extends State<OpsMasterKelasScreen> {
         icon: Icon(Icons.add),
         label: Text('Tambah'),
         backgroundColor: const Color(0xFFE65100),
+        foregroundColor: Colors.white,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -672,7 +686,6 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Pengguna'),
         leading: IconButton(
@@ -681,7 +694,12 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(
+              Icons.archive_outlined,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.amber.shade300
+                  : Colors.amber.shade800,
+            ),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
@@ -693,6 +711,7 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
         icon: Icon(Icons.person_add),
         label: Text('Tambah'),
         backgroundColor: const Color(0xFF6A1B9A),
+        foregroundColor: Colors.white,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -707,7 +726,15 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
                     itemBuilder: (ctx, i) {
                       final item = _list[i] as Map<String, dynamic>;
                       final role = item['role'] as String? ?? '';
-                      final color = _roleColors[role] ?? AppColors.textSecondary;
+                      final isDark = Theme.of(context).brightness == Brightness.dark;
+                      final roleColor = role == 'wali_kelas'
+                          ? (isDark ? AppColors.primaryLight : AppColors.primary)
+                          : (role == 'ops'
+                              ? (isDark ? AppColors.secondaryLight : AppColors.secondary)
+                              : (role == 'kepala_sekolah'
+                                  ? (isDark ? const Color(0xFFCE93D8) : const Color(0xFF6A1B9A))
+                                  : (_roleColors[role] ?? Theme.of(context).colorScheme.onSurfaceVariant)));
+                      final color = roleColor;
                       final icon = _roleIcons[role] ?? Icons.person_outline;
                       final roleLabel = _roleLabels[role] ?? role;
                       return Container(
@@ -723,7 +750,7 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
                               width: 46,
                               height: 46,
                               decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.1),
+                                color: color.withValues(alpha: isDark ? 0.18 : 0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
@@ -746,14 +773,21 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
                                 children: [
                                   Text(
                                     item['nama'] ?? '-',
-                                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      color: Theme.of(context).colorScheme.onSurface,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   SizedBox(height: 2),
                                   Text(
                                     '@${item['username']} • ${item['nip'] ?? '-'}',
-                                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -776,7 +810,7 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
                               ),
                             ),
                             PopupMenuButton<String>(
-                              icon: Icon(Icons.more_vert, color: AppColors.textSecondary),
+                              icon: Icon(Icons.more_vert, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               onSelected: (v) {
                                 if (v == 'edit') _showFormDialog(item: item);
                                 if (v == 'archive') _archive(item['id'], item['nama']);
@@ -785,7 +819,11 @@ class _OpsMasterPenggunaScreenState extends State<OpsMasterPenggunaScreen> {
                                 const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 16), SizedBox(width: 8), Text('Edit')])),
                                 PopupMenuItem(
                                   value: 'archive',
-                                  child: Row(children: [Icon(Icons.archive_outlined, size: 16, color: Colors.amber.shade800), SizedBox(width: 8), Text('Arsipkan', style: TextStyle(color: Colors.amber.shade800))]),
+                                  child: Row(children: [
+                                    Icon(Icons.archive_outlined, size: 16, color: isDark ? Colors.amber.shade300 : Colors.amber.shade800),
+                                    SizedBox(width: 8),
+                                    Text('Arsipkan', style: TextStyle(color: isDark ? Colors.amber.shade300 : Colors.amber.shade800)),
+                                  ]),
                                 ),
                               ],
                             ),
@@ -829,7 +867,7 @@ Widget _kategoriLeadingImage(Map<String, dynamic> item) {
     child: Container(
       width: 52,
       height: 52,
-      color: AppColors.primarySurface,
+      color: Colors.transparent,
       child: Image.asset(
         assetPath,
         width: 52,
@@ -850,7 +888,7 @@ bool _isActiveMasterItem(dynamic item) {
 
 Widget _fieldLabel(String text) => Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+      child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
     );
 
 InputDecoration _inputDeco(String hint) => InputDecoration(
@@ -860,19 +898,31 @@ InputDecoration _inputDeco(String hint) => InputDecoration(
       isDense: true,
     );
 
-Widget _kodeBadge(String text, Color color, {double fontSize = 14}) => Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Center(
-        child: Text(
-          text,
-          style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700, color: color),
-        ),
-      ),
+Widget _kodeBadge(String text, Color color, {double fontSize = 14}) => Builder(
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final effectiveColor = isDark && color.computeLuminance() < 0.25
+            ? Color.lerp(color, Colors.white, 0.48)!
+            : color;
+        return Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: effectiveColor.withValues(alpha: isDark ? 0.2 : 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Center(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+                color: effectiveColor,
+              ),
+            ),
+          ),
+        );
+      },
     );
 
 Widget _itemCard({
@@ -882,8 +932,10 @@ Widget _itemCard({
   required String subtitle,
   required VoidCallback onEdit,
   required VoidCallback onArchive,
-}) =>
-    Container(
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
+  return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -898,17 +950,27 @@ Widget _itemCard({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
                 SizedBox(height: 3),
                 Text(subtitle,
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: AppColors.textSecondary),
+            icon: Icon(Icons.more_vert, color: Theme.of(context).colorScheme.onSurfaceVariant),
             onSelected: (v) {
               if (v == 'edit') onEdit();
               if (v == 'archive') onArchive();
@@ -917,13 +979,14 @@ Widget _itemCard({
               const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 16), SizedBox(width: 8), Text('Edit')])),
               PopupMenuItem(
                 value: 'archive',
-                child: Row(children: [Icon(Icons.archive_outlined, size: 16, color: Colors.amber.shade800), SizedBox(width: 8), Text('Arsipkan', style: TextStyle(color: Colors.amber.shade800))]),
+                child: Row(children: [Icon(Icons.archive_outlined, size: 16, color: archiveColor), SizedBox(width: 8), Text('Arsipkan', style: TextStyle(color: archiveColor))]),
               ),
             ],
           ),
         ],
       ),
     );
+}
 
 Widget _emptyState(BuildContext context, String message, IconData icon) => Center(
       child: Padding(

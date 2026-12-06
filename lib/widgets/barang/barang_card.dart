@@ -21,15 +21,19 @@ class BarangCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.35)),
+          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.35)),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadow,
@@ -51,12 +55,12 @@ class BarangCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySurface,
+                      color: primaryColor.withValues(alpha: isDark ? 0.18 : 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       _getCategoryIcon(barang.kategoriId),
-                      color: AppColors.primary,
+                      color: primaryColor,
                       size: 24,
                     ),
                   ),
@@ -68,7 +72,7 @@ class BarangCard extends StatelessWidget {
                       children: [
                         Text(
                           barang.namaBarang,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -76,15 +80,15 @@ class BarangCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).scaffoldBackgroundColor,
+                            color: theme.scaffoldBackgroundColor,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             barang.kodeBarang,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            style: theme.textTheme.bodySmall?.copyWith(
                               fontFamily: 'monospace',
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                              color: primaryColor,
                               fontSize: 11,
                             ),
                           ),
@@ -101,7 +105,7 @@ class BarangCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).scaffoldBackgroundColor,
+                  color: theme.scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -124,14 +128,14 @@ class BarangCard extends StatelessWidget {
                       children: [
                         Text(
                           '${barang.jumlahSekarang}',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppColors.primary,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: primaryColor,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
                           'dari ${barang.jumlahAwal}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 10,
                           ),
                         ),
@@ -142,12 +146,12 @@ class BarangCard extends StatelessWidget {
               ),
               if (barang.merek != null && barang.merek!.isNotEmpty) ...[
                 SizedBox(height: 8),
-                Text('Merek: ${barang.merek}', style: Theme.of(context).textTheme.bodySmall),
+                Text('Merek: ${barang.merek}', style: theme.textTheme.bodySmall),
               ],
               SizedBox(height: 4),
               Text(
                 'Tanggal Masuk: ${barang.tanggalPerolehan.day}/${barang.tanggalPerolehan.month}/${barang.tanggalPerolehan.year}',
-                style: Theme.of(context).textTheme.bodySmall,
+                style: theme.textTheme.bodySmall,
               ),
               // Kondisi items
               // Actions
@@ -162,7 +166,7 @@ class BarangCard extends StatelessWidget {
                         icon: Icon(Icons.edit_outlined, size: 18),
                         label: Text('Edit'),
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: primaryColor,
                           textStyle: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -172,7 +176,7 @@ class BarangCard extends StatelessWidget {
                         icon: Icon(Icons.archive_outlined, size: 18),
                         label: Text('Arsipkan'),
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.amber.shade800,
+                          foregroundColor: archiveColor,
                           textStyle: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -187,24 +191,26 @@ class BarangCard extends StatelessWidget {
   }
 
   Widget _buildConditionChips(BuildContext context, BarangModel barang) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         if (barang.jumlahLayak > 0) _miniChip(context, 'L: ${barang.jumlahLayak}', AppColors.success),
         if (barang.jumlahRusakSedang > 0) _miniChip(context, 'RS: ${barang.jumlahRusakSedang}', AppColors.warning),
         if (barang.jumlahRusakBerat > 0) _miniChip(context, 'RB: ${barang.jumlahRusakBerat}', AppColors.error),
-        if (barang.jumlahHilang > 0) _miniChip(context, 'H: ${barang.jumlahHilang}', Colors.grey),
+        if (barang.jumlahHilang > 0) _miniChip(context, 'H: ${barang.jumlahHilang}', isDark ? Colors.grey.shade300 : Colors.grey.shade700),
       ],
     );
   }
 
   Widget _miniChip(BuildContext context, String text, Color color) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        color: color.withValues(alpha: isDark ? 0.18 : 0.1),
+        border: Border.all(color: color.withValues(alpha: isDark ? 0.45 : 0.3)),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
@@ -219,10 +225,11 @@ class BarangCard extends StatelessWidget {
   }
 
   Widget _infoChip(BuildContext context, IconData icon, String text) {
+    final secondaryColor = Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: secondaryColor),
         SizedBox(width: 4),
         Text(
           text,

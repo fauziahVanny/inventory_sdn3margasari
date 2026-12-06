@@ -84,6 +84,9 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
     final auth = context.watch<AuthProvider>();
     final barangProv = context.watch<BarangProvider>();
     final barangList = barangProv.filteredBarang;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final archiveColor = isDark ? Colors.amber.shade300 : Colors.amber.shade800;
 
     return Scaffold(
       appBar: AppBar(
@@ -92,12 +95,12 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
         title: Text('Daftar Barang'),
         actions: [
           IconButton(
-            icon: Icon(Icons.archive_outlined, color: Colors.amber.shade800),
+            icon: Icon(Icons.archive_outlined, color: archiveColor),
             tooltip: 'Pengarsipan',
             onPressed: () => context.push('/archive'),
           ),
           IconButton(
-            icon: Icon(Icons.print, color: AppColors.primary),
+            icon: Icon(Icons.print, color: primaryColor),
             tooltip: 'Cetak Laporan PDF',
             onPressed: () => PdfHelper.generateAndDownloadWkPdf(context, barangList, auth.currentUser!),
           ),
@@ -107,7 +110,7 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
                   ? Icons.filter_alt
                   : Icons.filter_alt_outlined,
               color: barangProv.filterKondisi != null || barangProv.filterKategoriId != null
-                  ? AppColors.primary
+                  ? primaryColor
                   : null,
             ),
             onPressed: () => _showFilterSheet(context, barangProv),
@@ -147,7 +150,7 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
                       child: Chip(
                         label: Text(barangProv.filterKondisi!.label),
                         onDeleted: () => barangProv.setFilterKondisi(null),
-                        deleteIconColor: AppColors.textSecondary,
+                        deleteIconColor: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   if (barangProv.filterKategoriId != null)
@@ -156,7 +159,7 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
                         _kategoriList.firstWhere((k) => k.id == barangProv.filterKategoriId!, orElse: () => KategoriModel(id: '', kode: '', namaKategori: '')).namaKategori,
                       ),
                       onDeleted: () => barangProv.setFilterKategori(null),
-                      deleteIconColor: AppColors.textSecondary,
+                      deleteIconColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                 ],
               ),
@@ -197,6 +200,10 @@ class _WkBarangListScreenState extends State<WkBarangListScreen> {
                             onPressed: () => PdfHelper.generateAndDownloadWkPdf(context, barangList, auth.currentUser!),
                             icon: Icon(Icons.picture_as_pdf),
                             label: Text('Cetak Dokumen PDF'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                            ),
                           ),
                         ),
                       ),
